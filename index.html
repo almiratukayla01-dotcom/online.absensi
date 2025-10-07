@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,7 +11,7 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f0f4f8;
+            background-color: #e0f2fe; /* Warna biru pastel */
         }
         .tab-active {
             border-bottom-color: #3b82f6;
@@ -59,6 +58,9 @@
                 <h2 id="auth-title" class="text-2xl font-bold text-center text-gray-800 mb-6"></h2>
                 <form id="login-form" class="space-y-4">
                     <input type="text" id="login-username" placeholder="Ketik Nama Pengguna Unik Anda" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                    <div id="teacher-username-wrapper" class="hidden">
+                         <input type="text" id="login-teacher-username" placeholder="Ketik Nama Pengguna Guru Anda" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 mt-2" required>
+                    </div>
                     <button type="submit" class="w-full bg-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition shadow-sm">Masuk</button>
                     <p id="auth-error" class="text-red-500 text-sm text-center"></p>
                 </form>
@@ -90,11 +92,12 @@
                         </div>
                         <div class="bg-gray-50 p-4 rounded-lg border">
                             <h3 class="font-semibold text-gray-800 mb-2">Ringkasan Hari Ini</h3>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
                                 <div class="p-2 rounded"><p class="font-bold text-xl text-green-600" id="hadir-count">0</p><p class="text-xs text-gray-600">Hadir</p></div>
                                 <div class="p-2 rounded"><p class="font-bold text-xl text-blue-600" id="izin-count">0</p><p class="text-xs text-gray-600">Izin</p></div>
                                 <div class="p-2 rounded"><p class="font-bold text-xl text-yellow-600" id="sakit-count">0</p><p class="text-xs text-gray-600">Sakit</p></div>
                                 <div class="p-2 rounded"><p class="font-bold text-xl text-red-600" id="alfa-count">0</p><p class="text-xs text-gray-600">Alfa</p></div>
+                                <div class="p-2 rounded"><p class="font-bold text-xl text-orange-500" id="pulang-count">0</p><p class="text-xs text-gray-600">Pulang</p></div>
                             </div>
                         </div>
                     </div>
@@ -138,12 +141,46 @@
         <div id="app-container-siswa" class="hidden">
             <div class="bg-white rounded-2xl shadow-lg p-6 sm:p-8">
                 <div class="flex justify-between items-center mb-6 pb-4 border-b">
-                    <p class="text-gray-700">Login sebagai Siswa: <strong id="user-email-siswa" class="font-semibold"></strong></p>
+                    <div>
+                        <p class="text-gray-700">Login sebagai Siswa: <strong id="user-email-siswa" class="font-semibold"></strong></p>
+                        <p class="text-sm text-gray-500">Guru: <strong id="teacher-name-siswa" class="font-medium"></strong></p>
+                    </div>
                     <button id="logout-btn-siswa" class="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-600 text-sm transition shadow-sm">Logout</button>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Dasbor Siswa</h2>
-                <p class="text-gray-600">Selamat datang! Di sini Anda dapat melihat rekap absensi Anda.</p>
-                <div class="mt-6 bg-gray-50 p-6 rounded-lg border"><p class="text-center text-gray-500">Fitur rekap absensi akan segera hadir.</p></div>
+                
+                <!-- Area Absensi Siswa -->
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-lg mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Absensi Hari Ini</h2>
+                    <p class="text-gray-600 mb-4" id="tanggal-hari-ini"></p>
+                    
+                    <div id="form-absensi-siswa">
+                        <p class="font-semibold text-gray-700 mb-3">Pilih status kehadiran Anda:</p>
+                        <div class="flex flex-wrap gap-3 mb-4">
+                           <button data-status="Hadir" class="status-btn-siswa flex-grow bg-green-200 text-green-800 font-semibold py-2 px-4 rounded-lg hover:bg-green-300 transition">Hadir</button>
+                           <button data-status="Izin" class="status-btn-siswa flex-grow bg-blue-200 text-blue-800 font-semibold py-2 px-4 rounded-lg hover:bg-blue-300 transition">Izin</button>
+                           <button data-status="Sakit" class="status-btn-siswa flex-grow bg-yellow-200 text-yellow-800 font-semibold py-2 px-4 rounded-lg hover:bg-yellow-300 transition">Sakit</button>
+                        </div>
+                        <div class="mb-4">
+                            <label for="keterangan-siswa" class="block text-sm font-medium text-gray-700 mb-1">Keterangan (jika Izin atau Sakit)</label>
+                            <textarea id="keterangan-siswa" rows="2" class="w-full px-3 py-2 text-base border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500" placeholder="Contoh: Ada acara keluarga."></textarea>
+                        </div>
+                        <button id="submit-absensi-siswa" class="w-full bg-blue-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-600 transition shadow-sm">Kirim Absensi</button>
+                    </div>
+
+                    <div id="info-absensi-tercatat" class="hidden">
+                        <p class="text-lg font-semibold text-gray-800">Absensi Anda hari ini telah tercatat.</p>
+                        <div id="detail-absensi-tercatat" class="mt-2 text-gray-700"></div>
+                    </div>
+                </div>
+
+                <!-- Area Rekap Absensi -->
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Rekap Absensi Anda</h2>
+                    <p class="text-gray-600 mb-6">Berikut adalah catatan kehadiran Anda dalam 30 hari terakhir.</p>
+                    <div id="rekap-absensi-container" class="space-y-3">
+                        <!-- Data rekap akan dimuat di sini -->
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -165,7 +202,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot, query, setDoc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot, query, setDoc, getDoc, updateDoc, serverTimestamp, getDocs, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "DEMO", authDomain: "DEMO", projectId: "DEMO" };
         const app = initializeApp(firebaseConfig);
@@ -179,6 +216,7 @@
         let attendanceUnsubscribe = null;
         let currentRole = null;
         let studentToEditId = null;
+        let currentStudentData = { id: null, teacherUsername: null };
 
         // --- ELEMEN DOM ---
         const authContainer = document.getElementById('auth-container');
@@ -214,28 +252,51 @@
             authForms.classList.remove('hidden');
             document.getElementById('auth-title').textContent = `Masuk sebagai ${role.charAt(0).toUpperCase() + role.slice(1)}`;
             document.getElementById('auth-error').textContent = '';
+            
+            const usernameInput = document.getElementById('login-username');
+            const teacherUsernameWrapper = document.getElementById('teacher-username-wrapper');
+
+            if (role === 'guru') {
+                usernameInput.value = 'guru 123';
+                teacherUsernameWrapper.classList.add('hidden');
+            } else if (role === 'sekretaris') {
+                usernameInput.value = '222';
+                teacherUsernameWrapper.classList.add('hidden');
+            } else if (role === 'siswa') {
+                usernameInput.value = '321';
+                teacherUsernameWrapper.classList.remove('hidden');
+            }
         };
 
         const showRoleSelection = () => {
             currentRole = null;
             roleSelection.classList.remove('hidden');
             authForms.classList.add('hidden');
+            document.getElementById('teacher-username-wrapper').classList.add('hidden');
         };
 
         const handleLogin = (e) => {
             e.preventDefault();
             const username = document.getElementById('login-username').value.trim();
+            const authError = document.getElementById('auth-error');
+            authError.textContent = '';
+
             if (!username) {
-                document.getElementById('auth-error').textContent = "Nama pengguna tidak boleh kosong.";
+                authError.textContent = "Nama pengguna tidak boleh kosong.";
                 return;
             }
             
-            userId = username; // Set username as the user ID
+            userId = username; 
 
             if (currentRole === 'guru' || currentRole === 'sekretaris') {
                 initializeAppForAdmin(username, currentRole);
             } else if (currentRole === 'siswa') {
-                initializeAppForStudent(username);
+                const teacherUsername = document.getElementById('login-teacher-username').value.trim();
+                if (!teacherUsername) {
+                    authError.textContent = "Nama pengguna guru tidak boleh kosong.";
+                    return;
+                }
+                initializeAppForStudent(username, teacherUsername);
             }
         };
 
@@ -270,17 +331,22 @@
             switchTab('absensi');
         };
 
-        const initializeAppForStudent = (username) => {
+        const initializeAppForStudent = (username, teacherUsername) => {
             document.getElementById('user-email-siswa').textContent = username;
+            document.getElementById('teacher-name-siswa').textContent = teacherUsername;
             authContainer.classList.add('hidden');
             appContainerAdmin.classList.add('hidden');
             appContainerSiswa.classList.remove('hidden');
+
+            loadStudentDashboard(username, teacherUsername);
+            fetchStudentAttendanceHistory(username, teacherUsername);
         };
 
         const cleanupApp = () => {
             if (studentsUnsubscribe) studentsUnsubscribe();
             if (attendanceUnsubscribe) attendanceUnsubscribe();
             userId = null; students = []; attendanceData = {};
+            currentStudentData = { id: null, teacherUsername: null };
             appContainerAdmin.classList.add('hidden');
             appContainerSiswa.classList.add('hidden');
             authContainer.classList.remove('hidden');
@@ -299,31 +365,21 @@
             const container = document.getElementById('student-list-absensi');
             container.innerHTML = students.length === 0 ? '<p class="text-center text-gray-500 pt-4">Tambahkan siswa di menu "Data Siswa".</p>' : '';
             students.forEach(student => {
-                const data = attendanceData[student.id] || { status: null, keterangan: '', timestamp: null };
-                let borderColor = 'border-gray-200';
-                if (data.status === 'Hadir') borderColor = 'border-green-500';
-                if (data.status === 'Izin') borderColor = 'border-blue-500';
-                if (data.status === 'Sakit') borderColor = 'border-yellow-500';
-                if (data.status === 'Alfa') borderColor = 'border-red-500';
+                const data = attendanceData[student.id] || { status: 'Belum Absen', keterangan: '', timestamp: null };
                 
                 const timestamp = data.timestamp ? new Date(data.timestamp.seconds * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
 
                 const card = document.createElement('div');
-                card.className = `border-l-4 ${borderColor} bg-gray-50 p-4 rounded-lg shadow-sm`;
+                card.className = `bg-white p-4 rounded-lg border border-gray-200 shadow-sm`;
                 card.innerHTML = `
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                        <p class="font-semibold text-gray-800 text-lg mb-3 sm:mb-0">${student.name}</p>
-                        <div class="flex items-center space-x-2 flex-wrap gap-2">
-                            ${['Hadir', 'Izin', 'Sakit', 'Alfa'].map(s => {
-                                const colors = { Hadir: 'green', Izin: 'blue', Sakit: 'yellow', Alfa: 'red' };
-                                return `<button data-id="${student.id}" data-status="${s}" class="btn-status ${data.status === s ? `bg-${colors[s]}-500 text-white` : 'bg-gray-200 text-gray-700'} hover:bg-${colors[s]}-200 px-3 py-1 rounded-full text-sm font-medium transition">${s}</button>`;
-                            }).join('')}
+                        <p class="font-semibold text-gray-800 text-lg">${student.name}</p>
+                        <div class="flex items-center gap-4 mt-2 sm:mt-0">
+                             <span class="text-sm text-gray-500 whitespace-nowrap">${timestamp ? `Dicatat: ${timestamp}` : ''}</span>
+                             <span class="px-3 py-1 text-sm font-semibold rounded-full ${getStatusColor(data.status)}">${data.status}</span>
                         </div>
                     </div>
-                    <div class="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                        <input type="text" data-id="${student.id}" class="keterangan-input w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-500" placeholder="Tambahkan keterangan..." value="${data.keterangan || ''}">
-                        <span class="text-xs text-gray-500 whitespace-nowrap w-full sm:w-auto text-right pr-1">${timestamp ? `Dicatat: ${timestamp}` : ''}</span>
-                    </div>
+                    ${data.keterangan ? `<p class="text-sm text-gray-600 mt-2 pt-2 border-t"><strong>Keterangan:</strong> ${data.keterangan}</p>` : ''}
                 `;
                 container.appendChild(card);
             });
@@ -363,14 +419,169 @@
         };
         
         const updateSummary = () => {
-            let counts = { Hadir: 0, Izin: 0, Sakit: 0, Alfa: 0 };
-            Object.values(attendanceData).forEach(data => {
-                if(data.status && counts.hasOwnProperty(data.status)) counts[data.status]++;
+            let counts = { Hadir: 0, Izin: 0, Sakit: 0, Alfa: 0, Pulang: 0, "Belum Absen": 0 };
+            students.forEach(student => {
+                 const status = (attendanceData[student.id] && attendanceData[student.id].status) || 'Belum Absen';
+                 if(counts.hasOwnProperty(status)) {
+                    counts[status]++;
+                 }
             });
+            
+            counts.Alfa = counts["Belum Absen"]; // Treat "Belum Absen" as "Alfa" for summary
+
             document.getElementById('hadir-count').textContent = counts.Hadir;
             document.getElementById('izin-count').textContent = counts.Izin;
             document.getElementById('sakit-count').textContent = counts.Sakit;
             document.getElementById('alfa-count').textContent = counts.Alfa;
+            document.getElementById('pulang-count').textContent = counts.Pulang;
+        };
+
+        // --- FUNGSI SISWA ---
+        const loadStudentDashboard = async (studentUsername, teacherUsername) => {
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            document.getElementById('tanggal-hari-ini').textContent = today.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            try {
+                const studentId = await getStudentId(studentUsername, teacherUsername);
+                if (!studentId) {
+                    document.getElementById('form-absensi-siswa').innerHTML = `<p class="text-red-600 font-semibold">Data Anda tidak ditemukan. Pastikan nama pengguna Anda dan guru sudah benar.</p>`;
+                    return;
+                }
+                currentStudentData = { id: studentId, teacherUsername };
+
+                const attendanceDocRef = doc(db, `admins/${teacherUsername}/attendance/${dateString}/records`, studentId);
+                const docSnap = await getDoc(attendanceDocRef);
+
+                if (docSnap.exists()) {
+                    displayRecordedAttendance(docSnap.data());
+                } else {
+                    setupStudentAttendanceForm();
+                }
+
+            } catch (error) {
+                console.error("Error loading student dashboard:", error);
+                document.getElementById('form-absensi-siswa').innerHTML = `<p class="text-red-500">Terjadi kesalahan saat memuat data absensi.</p>`;
+            }
+        };
+
+        const displayRecordedAttendance = (data) => {
+            document.getElementById('form-absensi-siswa').classList.add('hidden');
+            const infoContainer = document.getElementById('info-absensi-tercatat');
+            const detailContainer = document.getElementById('detail-absensi-tercatat');
+            
+            detailContainer.innerHTML = `
+                <p><span class="font-semibold">Status:</span> <span class="px-2 py-1 text-sm rounded-full ${getStatusColor(data.status)}">${data.status}</span></p>
+                ${data.keterangan ? `<p class="mt-1"><span class="font-semibold">Keterangan:</span> ${data.keterangan}</p>` : ''}
+            `;
+            infoContainer.classList.remove('hidden');
+        };
+
+        const setupStudentAttendanceForm = () => {
+            document.getElementById('info-absensi-tercatat').classList.add('hidden');
+            document.getElementById('form-absensi-siswa').classList.remove('hidden');
+            
+            let selectedStatus = null;
+            const statusButtons = document.querySelectorAll('.status-btn-siswa');
+            statusButtons.forEach(btn => {
+                btn.onclick = () => {
+                    selectedStatus = btn.dataset.status;
+                    statusButtons.forEach(b => b.classList.remove('ring-2', 'ring-blue-500'));
+                    btn.classList.add('ring-2', 'ring-blue-500');
+                };
+            });
+
+            document.getElementById('submit-absensi-siswa').onclick = async () => {
+                if (!selectedStatus) {
+                    alert('Silakan pilih status kehadiran Anda.');
+                    return;
+                }
+                const keterangan = document.getElementById('keterangan-siswa').value.trim();
+                const { id, teacherUsername } = currentStudentData;
+                const dateString = new Date().toISOString().split('T')[0];
+                
+                const attendanceRecord = {
+                    status: selectedStatus,
+                    keterangan: keterangan,
+                    timestamp: new Date()
+                };
+                
+                try {
+                    const docRef = doc(db, `admins/${teacherUsername}/attendance/${dateString}/records`, id);
+                    await setDoc(docRef, attendanceRecord);
+                    displayRecordedAttendance(attendanceRecord);
+                } catch(error) {
+                    console.error("Error submitting attendance:", error);
+                    alert('Gagal mengirim absensi. Silakan coba lagi.');
+                }
+            };
+        };
+        
+        const getStudentId = async (studentUsername, teacherUsername) => {
+            const studentsRef = collection(db, `admins/${teacherUsername}/students`);
+            const q = query(studentsRef, where("name", "==", studentUsername));
+            const querySnapshot = await getDocs(q);
+            if (!querySnapshot.empty) {
+                return querySnapshot.docs[0].id;
+            }
+            return null;
+        };
+
+        const fetchStudentAttendanceHistory = async (studentUsername, teacherUsername) => {
+            const container = document.getElementById('rekap-absensi-container');
+            container.innerHTML = '<p class="text-center text-gray-500">Mencari riwayat absensi...</p>';
+
+            try {
+                const studentId = await getStudentId(studentUsername, teacherUsername);
+                if (!studentId) {
+                    container.innerHTML = `<p class="text-center text-red-500">Riwayat tidak ditemukan.</p>`;
+                    return;
+                }
+                
+                let attendanceRecords = [];
+                for (let i = 0; i < 30; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    const dateString = date.toISOString().split('T')[0];
+                    const attendanceDocRef = doc(db, `admins/${teacherUsername}/attendance/${dateString}/records`, studentId);
+                    const docSnap = await getDoc(attendanceDocRef);
+                    if (docSnap.exists()) {
+                        attendanceRecords.push({ date: dateString, ...docSnap.data() });
+                    }
+                }
+                renderStudentAttendanceHistory(attendanceRecords);
+
+            } catch (error) {
+                console.error("Error fetching attendance history:", error);
+                container.innerHTML = `<p class="text-center text-red-500">Terjadi kesalahan saat mengambil riwayat.</p>`;
+            }
+        };
+
+        const renderStudentAttendanceHistory = (records) => {
+            const container = document.getElementById('rekap-absensi-container');
+            if (records.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500">Tidak ada catatan absensi ditemukan dalam 30 hari terakhir.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            records.forEach(record => {
+                const date = new Date(record.date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-lg border border-gray-200 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center">
+                        <div>
+                            <p class="font-bold text-gray-800">${date}</p>
+                            <p class="text-sm text-gray-600">Keterangan: ${record.keterangan || '-'}</p>
+                        </div>
+                        <div class="mt-2 sm:mt-0">
+                            <span class="px-3 py-1 text-sm font-semibold rounded-full ${getStatusColor(record.status)}">${record.status}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
         };
 
         // --- FUNGSI EVENT HANDLER & CRUD ---
@@ -419,27 +630,6 @@
             });
 
             tanggalInput.addEventListener('change', () => attachAttendanceListener(tanggalInput.value));
-            
-            document.getElementById('student-list-absensi').addEventListener('click', (e) => {
-                if(e.target.classList.contains('btn-status')) {
-                    const studentId = e.target.dataset.id;
-                    const status = e.target.dataset.status;
-                    const currentData = attendanceData[studentId] || {};
-                    const docRef = doc(db, `admins/${userId}/attendance/${tanggalInput.value}/records`, studentId);
-                    setDoc(docRef, { ...currentData, status, timestamp: new Date() });
-                }
-            });
-            
-            document.getElementById('student-list-absensi').addEventListener('change', (e) => {
-                if(e.target.classList.contains('keterangan-input')) {
-                     const studentId = e.target.dataset.id;
-                     const keterangan = e.target.value;
-                     const currentData = attendanceData[studentId] || { status: 'Hadir' };
-                     const docRef = doc(db, `admins/${userId}/attendance/${tanggalInput.value}/records`, studentId);
-                     updateDoc(docRef, { keterangan });
-                }
-            });
-            
             document.getElementById('export-csv-btn').addEventListener('click', exportToCSV);
         };
         
@@ -466,6 +656,18 @@
                 renderStudentListForAbsensi();
                 updateSummary();
             });
+        };
+        
+        // --- FUNGSI UTILITAS ---
+        const getStatusColor = (status) => {
+            switch(status) {
+                case 'Hadir': return 'text-green-800 bg-green-100';
+                case 'Izin': return 'text-blue-800 bg-blue-100';
+                case 'Sakit': return 'text-yellow-800 bg-yellow-100';
+                case 'Alfa': return 'text-red-800 bg-red-100';
+                case 'Pulang': return 'text-orange-800 bg-orange-100';
+                default: return 'text-gray-800 bg-gray-100';
+            }
         };
 
         const exportToCSV = () => {
